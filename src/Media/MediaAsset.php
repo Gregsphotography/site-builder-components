@@ -13,10 +13,12 @@ final class MediaAsset extends Model
 
     protected $table = 'site_builder_media_assets';
 
-    protected $fillable = ['disk', 'path', 'name', 'mime', 'size', 'width', 'height', 'alt'];
+    protected $fillable = ['disk', 'path', 'name', 'mime', 'size', 'width', 'height', 'alt', 'variant_widths', 'original'];
+
+    protected $hidden = ['original'];
 
     protected function casts(): array
     {
-        return ['alt' => 'array', 'size' => 'integer', 'width' => 'integer', 'height' => 'integer', 'write_version' => 'integer'];
+        return ['alt' => 'array', 'size' => 'integer', 'width' => 'integer', 'height' => 'integer', 'write_version' => 'integer', 'variant_widths' => 'array', 'original' => 'array'];
     }
 }

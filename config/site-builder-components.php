@@ -9,6 +9,8 @@ return [
     'assets' => true,
     // Reserve /albums/{slug} under the builder's public prefix for published albums.
     'album_routes' => false,
+    // Trusted locally loaded font families can be registered as id => ['label' => ..., 'stack' => ...].
+    'appearance' => ['fonts' => []],
     // Trusted host component types that may appear inside standard layout blocks.
     'additional_layout_children' => [],
     'navigation' => ['header' => 'primary', 'footer' => 'footer'],

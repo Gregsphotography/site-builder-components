@@ -158,16 +158,14 @@ final class AlbumLibrary
         foreach ($data['items'] as $index => $item) {
             $references["items.{$index}.image"] = $item['image'];
         }
-        $assets = MediaAsset::query()->where('mime', 'like', 'image/%')->whereIn('path', array_unique($references))->get()->keyBy('path');
-        $unavailable = [];
-        foreach (array_unique($references) as $path) {
-            if (! $assets->has($path) || ($publishing && $this->media->url($path) === null)) {
-                $unavailable[$path] = true;
-            }
-        }
+        [$assets, $unavailable] = $this->media->withImages(array_values($references), function (array $images) use ($publishing): array {
+            $missing = $publishing ? array_filter($images, fn (MediaAsset $image): bool => $this->media->url($image->path) === null) : [];
+
+            return [$images, $missing];
+        });
         $errors = [];
         foreach ($references as $field => $path) {
-            if (isset($unavailable[$path])) {
+            if (! isset($assets[$path]) || isset($unavailable[$path])) {
                 $errors[$field] = 'Choose an available photo from the Media library.';
             }
         }
@@ -177,7 +175,7 @@ final class AlbumLibrary
             $decorative = (bool) ($item['decorative'] ?? false);
             $alt = trim($item['alt'] ?? '');
             if ($publishing && ! $decorative && $alt === '') {
-                $alt = trim($assets->get($image)?->alt[$this->locales->default()] ?? '');
+                $alt = trim($assets[$image]->alt[$this->locales->default()] ?? '');
                 if ($alt === '') {
                     $errors["items.{$index}.alt"] = 'Describe this photo or mark it decorative.';
                 }

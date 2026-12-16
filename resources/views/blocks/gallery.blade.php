@@ -1,7 +1,9 @@
+@use('SiteBuilder\Components\Rendering\Images')
 @php
     $items = array_map(fn ($item) => (array) $item, $props['items'] ?? []);
     $links = app(\SiteBuilder\Components\Rendering\ContentLinks::class);
-    $images = app(\SiteBuilder\Components\Rendering\Images::class);
+    $images = app(Images::class);
+    $sizes = Images::layoutSizes($props['columns'] ?? 'three');
     $identity = 'sb-gallery-'.substr(hash('sha256', $context->mode.':'.($context->pageId ?? 'fragment').':'.$attributes->get('data-site-builder-render-address', $attributes->get('data-site-builder-node', 'album-gallery')).':'.\Illuminate\Support\Str::uuid()), 0, 32);
     $usable = array_filter($items, fn ($item) => !empty($item['image']) && trim((($item['decorative'] ?? false) ? '' : ($item['alt'] ?? '')).($item['caption'] ?? '')) !== '');
     $enhanced = ($props['lightbox'] ?? false) && $context->mode === 'public' && $usable !== [];
@@ -23,7 +25,7 @@
         <figure class="sb-gallery-item" @if($filtering) data-sb-collection-item data-search="{{ ($item['caption'] ?? '').' '.($item['alt'] ?? '') }}" data-tags="{{ json_encode(array_map(fn($tag) => $tag->label, $item['tags'] ?? []), JSON_UNESCAPED_UNICODE) }}" @endif>
             @if($image)
                 @if($description !== '' && $full)<a href="{{ $full }}" @if($trigger) data-sb-gallery-image aria-haspopup="dialog" aria-controls="{{ $identity }}-dialog" @endif aria-label="{{ __('Enlarge image: :description', ['description' => $description]) }}">@endif
-                <img src="{{ $image }}" @if($srcset = $images->srcset($item['sources'] ?? [])) srcset="{{ $srcset }}" sizes="(max-width: 48rem) 100vw, 50vw" @endif alt="{{ ($item['decorative'] ?? false) ? '' : ($item['alt'] ?? '') }}" @if(!empty($item['width'])) width="{{ $item['width'] }}" @endif @if(!empty($item['height'])) height="{{ $item['height'] }}" @endif loading="lazy" @if($trigger) data-sb-gallery-alt="{{ ($item['decorative'] ?? false) ? '' : ($item['alt'] ?? '') }}" @endif>
+                <img src="{{ $image }}" alt="{{ ($item['decorative'] ?? false) ? '' : ($item['alt'] ?? '') }}" {{ $images->attributes($item, '(max-width: 48rem) 100vw, 50vw', $sizes, independentDimensions: true) }} loading="lazy" @if($trigger) data-sb-gallery-alt="{{ ($item['decorative'] ?? false) ? '' : ($item['alt'] ?? '') }}" @endif>
                 @if($description !== '' && $full)</a>@endif
             @else
                 <p class="sb-media-unavailable">{{ __('Image unavailable') }}</p>

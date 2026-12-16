@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace SiteBuilder\Components\Tests\Feature;
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use SiteBuilder\Components\Albums\AlbumLibrary;
+use SiteBuilder\Components\Media\MediaAsset;
 use SiteBuilder\Components\Media\MediaLibrary;
 use SiteBuilder\Components\Tests\DatabaseTestCase;
+use SiteBuilder\Core\Content\Document;
+use SiteBuilder\Core\Content\JsonObject;
+use SiteBuilder\Core\Content\Node;
+use SiteBuilder\Core\Rendering\DocumentRenderer;
+use SiteBuilder\Core\Rendering\RenderContext;
 
 class PublicAlbumTest extends DatabaseTestCase
 {
@@ -59,6 +67,43 @@ class PublicAlbumTest extends DatabaseTestCase
         $this->get($url)->assertNotFound();
         $this->get('/photos/albums/alpine-summer')->assertOk()->assertSee('Alpine summer')
             ->assertSeeInOrder(['Downstream', 'On the mountain'])->assertDontSee('gallery.js');
+    }
+
+    public function test_publishing_and_rendering_a_full_album_each_use_one_media_lookup(): void
+    {
+        Storage::fake('public');
+        $media = app(MediaLibrary::class);
+        $cover = $media->store(UploadedFile::fake()->image('cover.jpg'));
+        $items = [];
+        foreach (range(1, 48) as $number) {
+            $photo = $media->store(UploadedFile::fake()->image("photo-{$number}.jpg"), ['en' => "Lake {$number}"]);
+            $items[] = ['image' => $photo->path];
+        }
+        $albums = app(AlbumLibrary::class);
+        $album = $albums->create(['title' => 'Lakes', 'slug' => 'lakes', 'cover' => $cover->path, 'items' => $items]);
+        $reads = 0;
+        DB::listen(function (QueryExecuted $query) use (&$reads): void {
+            if (str_contains($query->sql, 'site_builder_media_assets') && str_starts_with($query->sql, 'select')) {
+                $reads++;
+            }
+        });
+
+        $albums->publish($album, 0);
+        $this->assertSame(1, $reads);
+
+        $reads = 0;
+        $this->get('/photos/albums/lakes')->assertOk()->assertSeeInOrder([$cover->path, 'Lake 1', 'Lake 48']);
+        $this->assertSame(1, $reads);
+
+        // A later embed must see changed rows and missing files without retrying each miss.
+        MediaAsset::query()->where('path', $items[0]['image'])->delete();
+        Storage::disk('public')->delete($items[1]['image']);
+        $reads = 0;
+        $document = new Document([new Node('album', 'standard.album', props: new JsonObject(['album' => $album->id]))]);
+        $html = (string) app(DocumentRenderer::class)->render($document, new RenderContext('en'))->html;
+        $this->assertSame(2, substr_count($html, 'Image unavailable'));
+        $this->assertStringContainsString('alt="Lake 48"', $html);
+        $this->assertSame(1, $reads);
     }
 
     public function test_absent_optional_album_schema_returns_not_found(): void

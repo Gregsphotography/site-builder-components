@@ -83,14 +83,41 @@ class MediaTest extends DatabaseTestCase
     {
         $library = app(MediaLibrary::class);
         $this->assertTrue($library->available());
+        Schema::drop('site_builder_media_settings');
         Schema::drop('site_builder_media_assets');
         $this->app->forgetScopedInstances();
         $fresh = app(MediaLibrary::class);
         $this->assertNotSame($library, $fresh);
         $this->assertFalse($fresh->available());
-        DB::table('migrations')->where('migration', '0001_01_01_000200_create_site_builder_media_assets_table')->delete();
+        DB::table('migrations')->whereIn('migration', [
+            '0001_01_01_000200_create_site_builder_media_assets_table',
+            '0001_01_01_000201_add_optimization_to_site_builder_media_assets_table',
+            '0001_01_01_000202_create_site_builder_media_settings_table',
+        ])->delete();
         $this->artisan('migrate', ['--path' => realpath(__DIR__.'/../../database/migrations'), '--realpath' => true, '--force' => true])->assertExitCode(0);
         $this->assertTrue($fresh->available());
+    }
+
+    public function test_legacy_media_schema_supports_unchanged_uploads_before_optimization_migrations(): void
+    {
+        Schema::drop('site_builder_media_settings');
+        Schema::table('site_builder_media_assets', fn ($table) => $table->dropColumn(['variant_widths', 'original']));
+        $library = app(MediaLibrary::class);
+        $this->assertFalse($library->optimizationAvailable());
+        $this->assertNull($library->uploadDefaults());
+        $file = UploadedFile::fake()->image('legacy.png', 900, 600);
+        $asset = $library->store($file, optimize: false, keepOriginal: false);
+        $this->assertSame(file_get_contents($file->getRealPath()), Storage::disk('public')->get($asset->path));
+        $this->assertNotNull($library->url($asset->path));
+        $this->assertNull($library->downloadOriginal($asset->id));
+
+        try {
+            $library->store($file, optimize: true);
+            $this->fail('The explicit optimisation choice must not silently fall back.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('file', $exception->errors());
+            $this->assertSame([$asset->path], Storage::disk('public')->allFiles());
+        }
     }
 
     public function test_availability_is_keyed_by_database_connection(): void

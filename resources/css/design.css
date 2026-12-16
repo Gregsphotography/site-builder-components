@@ -6,9 +6,9 @@
     font-family: var(--sb-d-font, inherit); color: var(--sb-d-ink, inherit);
 }
 [data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design :where(h1, h2, h3) { font-family: var(--sb-d-heading-font, var(--sb-font-heading)); }
-[data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design h1 { font-size: clamp(calc(2.6rem * var(--sb-d-scale, 1)), calc(6.5vw * var(--sb-d-scale, 1)), calc(5rem * var(--sb-d-scale, 1))); }
-[data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design h2 { font-size: clamp(calc(1.8rem * var(--sb-d-scale, 1)), calc(3.4vw * var(--sb-d-scale, 1)), calc(2.8rem * var(--sb-d-scale, 1))); }
-[data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design h3 { font-size: calc(1.25rem * var(--sb-d-scale, 1)); }
+[data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design h1 { font-size: clamp(calc(2.6rem * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1)), calc(6.5vw * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1)), calc(5rem * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1))); }
+[data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design h2 { font-size: clamp(calc(1.8rem * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1)), calc(3.4vw * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1)), calc(2.8rem * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1))); }
+[data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design h3 { font-size: calc(1.25rem * var(--sb-d-scale, 1) * var(--sb-heading-scale, 1)); }
 [data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design .sb-card .sb-prose { font-size: calc(.95rem * var(--sb-d-scale, 1)); }
 [data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design .sb-eyebrow { color: var(--sb-d-ink, var(--sb-muted)); }
 [data-site-builder-theme] :is([data-site-builder-node], [data-site-builder-render-address]).sb-design figcaption { color: var(--sb-d-ink, var(--sb-muted)); font-size: calc(.9rem * var(--sb-d-scale, 1)); }

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use SiteBuilder\Components\Albums\PublicAlbumController;
 use SiteBuilder\Components\Commands\InstallCommand;
+use SiteBuilder\Components\Design\StandardAppearanceStyle;
 use SiteBuilder\Components\Design\StandardDesignTheme;
 use SiteBuilder\Components\Examples\StandardExamples;
 use SiteBuilder\Components\Media\LibraryMediaResolver;
@@ -20,6 +21,7 @@ use SiteBuilder\Components\Snapshots\MetadataSnapshotSource;
 use SiteBuilder\Components\Templates\PatternCatalog;
 use SiteBuilder\Components\Templates\TemplateCatalog;
 use SiteBuilder\Components\Themes\ThemeCatalog;
+use SiteBuilder\Core\Appearance\AppearanceCatalog;
 use SiteBuilder\Core\Components\ComponentRegistry;
 use SiteBuilder\Core\Composition\StartingPointDescriptor;
 use SiteBuilder\Core\Composition\StartingPointRegistry;
@@ -57,6 +59,7 @@ final class ComponentsServiceProvider extends ServiceProvider
         $this->app->tag([Rendering\OutlineProcessor::class], RenderedDocumentProcessor::class);
         $this->app->tag([Rendering\AnchorConstraint::class], DocumentConstraint::class);
         $this->app->singleton(StandardDesignTheme::class);
+        $this->app->afterResolving(AppearanceCatalog::class, fn (AppearanceCatalog $catalog) => $catalog->register($this->app->make(StandardAppearanceStyle::class)));
         $this->app->afterResolving(PublicAssetRegistry::class, function ($registry): void {
             $digest = substr(hash_file('sha256', __DIR__.'/../resources/dist/discovery.js'), 0, 16);
             $registry->register('components.discovery', new PublicAsset('module', '/vendor/site-builder-components/discovery.js?v='.$digest));

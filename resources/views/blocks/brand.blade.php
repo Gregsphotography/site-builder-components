@@ -7,7 +7,7 @@
 @endphp
 <div {{ $attributes->class(['sb-block', 'sb-brand-block']) }}>
     @if($url)<a class="sb-brand" href="{{ $url }}">@else<span class="sb-brand">@endif
-        @if($logo)<img src="{{ $logo }}" alt="{{ $showName ? '' : ($props['alt'] ?: $name) }}" @if(($props['width'] ?? 0) > 0 && ($props['height'] ?? 0) > 0) width="{{ (int)$props['width'] }}" height="{{ (int)$props['height'] }}" @endif>@endif
+        @if($logo)<img src="{{ $logo }}" alt="{{ $showName ? '' : ($props['alt'] ?: $name) }}" {{ app(\SiteBuilder\Components\Rendering\Images::class)->attributes($props, '12rem', imageKey: 'logo') }}>@endif
         @if($showName)<span>{{ $name }}</span>@endif
     @if($url)</a>@else</span>@endif
 </div>

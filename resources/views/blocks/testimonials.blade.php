@@ -11,7 +11,7 @@
         <figure>
             <blockquote><p>{{ $item['quote'] ?? '' }}</p></blockquote>
             <figcaption>
-                @if(!empty($item['portrait']))<img src="{{ $item['portrait'] }}" alt="{{ $item['alt'] ?? '' }}" @if($srcset = $images->srcset($item['sources'] ?? [])) srcset="{{ $srcset }}" sizes="5rem" @endif @if(!empty($item['width'])) width="{{ $item['width'] }}" @endif @if(!empty($item['height'])) height="{{ $item['height'] }}" @endif loading="lazy">@endif
+                @if(!empty($item['portrait']))<img src="{{ $item['portrait'] }}" alt="{{ $item['alt'] ?? '' }}" {{ $images->attributes($item, '5rem', 'auto, 5rem', 'portrait', independentDimensions: true) }} loading="lazy">@endif
                 <span><strong>{{ $item['name'] ?? '' }}</strong>@if(!empty($item['role']))<span>{{ $item['role'] }}</span>@endif @if(!empty($item['organisation']))<span>{{ $item['organisation'] }}</span>@endif
                 @if($url = $links->url($item['page'] ?? null, $item['url'] ?? null, $context->locale))<a href="{{ $url }}">{{ __('Source: :name', ['name' => $item['name'] ?? '']) }}</a>@endif</span>
             </figcaption>

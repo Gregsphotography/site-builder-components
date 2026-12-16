@@ -1,12 +1,12 @@
+@use('SiteBuilder\Components\Rendering\Images')
 @php
     $variant = $props['variant'] ?? 'centred';
     $links = app(\SiteBuilder\Components\Rendering\ContentLinks::class);
     $primary = $links->url($props['page'], $props['url'], $context->locale);
     $secondary = $links->url($props['secondary_page'], $props['secondary_url'], $context->locale);
-    $srcset = app(\SiteBuilder\Components\Rendering\Images::class)->srcset($props['sources']);
 @endphp
 <section {{ $attributes->class(['sb-block', 'sb-hero', 'sb-hero--'.$variant]) }}>
-    @if (filled($props['image']))<img class="sb-hero__image" src="{{ $props['image'] }}" alt="{{ $props['alt'] ?? '' }}" fetchpriority="high" @if ($props['width'] > 0 && $props['height'] > 0) width="{{ (int) $props['width'] }}" height="{{ (int) $props['height'] }}" @endif @if ($srcset) srcset="{{ $srcset }}" sizes="(max-width: 48rem) 100vw, 72rem" @endif>@endif
+    @if (filled($props['image']))<img class="sb-hero__image" src="{{ $props['image'] }}" alt="{{ $props['alt'] ?? '' }}" fetchpriority="high" {{ app(Images::class)->attributes($props, '(max-width: 48rem) 100vw, 72rem', Images::layoutSizes($variant === 'split' ? 'two' : 'one', lazy: false)) }}>@endif
     <div class="sb-hero__content">
         @if (filled($props['eyebrow']))<p class="sb-eyebrow">{{ $props['eyebrow'] }}</p>@endif
         @if (filled($props['heading']))<h1>{{ $props['heading'] }}</h1>@endif

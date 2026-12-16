@@ -90,8 +90,9 @@ final class StandardExamples
         if (isset($definition->properties()['variant'])) {
             $props['variant'] = $variant;
         }
-        if (in_array($type, ['standard.hero', 'standard.image', 'standard.image-text'], true)) {
-            $props = [...$props, 'image' => self::asset('landscape'), 'width' => 1200, 'height' => 800, 'sources' => [(object) ['image' => self::asset('landscape-small'), 'width' => 600], (object) ['image' => self::asset('landscape'), 'width' => 1200]]];
+        if (in_array($type, ['standard.hero', 'standard.image'], true)) {
+            $image = self::asset('landscape');
+            $props = [...$props, 'image' => $image, ...self::imageDefaults($type, $image)];
             $translated['alt'] = 'An illustrated mountain landscape with green hills';
         }
         if ($type === 'standard.gallery') {
@@ -111,7 +112,8 @@ final class StandardExamples
         } elseif ($type === 'standard.image') {
             $translated['caption'] = 'A quiet landscape, illustrated locally for this example.';
         } elseif ($type === 'standard.image-text') {
-            $props = [...$props, 'image' => self::asset('workspace'), 'sources' => []];
+            $image = self::asset('workspace');
+            $props = [...$props, 'image' => $image, ...self::imageDefaults($type, $image), 'sources' => []];
             $translated = [...$translated, 'heading' => 'Good work starts with a conversation', 'body' => '<p>Pair your story with an image that adds useful context. Explain your approach and invite people to take the next step.</p>', 'alt' => 'An illustration of a calm workspace with a laptop, plant and mug', 'label' => 'Meet our team', 'url' => '/about'];
         } elseif ($type === 'standard.cards') {
             $translated = $variant === 'logos'
@@ -157,6 +159,24 @@ final class StandardExamples
         }
 
         return new Document([new Node($id, $type, $definition->version(), new JsonObject($props), new JsonObject([$locale => (object) $translated]), children: $children)]);
+    }
+
+    /** Only these defaults may be discarded when replacing a bundled illustration. */
+    public static function imageDefaults(string $type, string $path): ?array
+    {
+        if ($path === self::asset('landscape') && in_array($type, ['standard.hero', 'standard.image'], true)) {
+            return ['width' => 1200, 'height' => 800, 'sources' => [
+                (object) ['image' => self::asset('landscape-small'), 'width' => 600],
+                (object) ['image' => self::asset('landscape'), 'width' => 1200],
+            ]];
+        }
+
+        return match ($path) {
+            self::asset('landscape'), self::asset('landscape-small'), self::asset('workspace') => ['width' => 1200, 'height' => 800],
+            self::asset('avery'), self::asset('robin'), self::asset('sam') => ['width' => 600, 'height' => 600],
+            self::asset('northstar'), self::asset('arc') => $type === 'standard.brand' ? ['width' => 160, 'height' => 80] : ['width' => 600, 'height' => 300],
+            default => null,
+        };
     }
 
     /** Local code-owned illustration paths; these are not user-uploaded SVGs. */

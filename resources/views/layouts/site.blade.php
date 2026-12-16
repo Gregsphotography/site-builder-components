@@ -12,7 +12,7 @@
     @if (config('site-builder-components.assets', true) && $preset !== 'host')<link rel="stylesheet" href="{{ $theme->assetUrl() }}">@endif
 </head>
 <body>
-<div data-site-builder-theme="{{ $preset }}" data-site-builder-theme-version="1">
+<div data-site-builder-theme="{{ $preset }}" data-site-builder-theme-version="1" @if(!empty($appearanceStyle)) style="{{ $appearanceStyle }}" @endif>
     <a class="sb-skip-link" href="#site-builder-content">{{ __('Skip to content') }}</a>
     @if (isset($headerSlot))
     <header class="sb-region sb-region--header">{{ $headerSlot }}</header>

@@ -5,10 +5,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.5",
-        "gregsphotography/site-builder-core": "0.5.0-rc.4",
-        "illuminate/filesystem": "^13.40",
-        "illuminate/mail": "^13.40",
-        "illuminate/queue": "^13.40"
+        "gregsphotography/site-builder-core": "0.5.0-rc.6",
+        "illuminate/filesystem": "^13.46",
+        "illuminate/mail": "^13.46",
+        "illuminate/queue": "^13.46"
     },
     "autoload": {
         "psr-4": {
@@ -44,9 +44,9 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
-        "laravel/pint": "^1.32",
-        "orchestra/testbench": "^11.0",
-        "phpunit/phpunit": "^12.5"
+        "laravel/pint": "^1.32.2",
+        "orchestra/testbench": "^11.4",
+        "phpunit/phpunit": "^13.4"
     },
     "autoload-dev": {
         "psr-4": {
