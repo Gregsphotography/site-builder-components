@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.5",
-        "gregsphotography/site-builder-core": "0.5.0-rc.6",
+        "gregsphotography/site-builder-core": "0.5.0-rc.7",
         "illuminate/filesystem": "^13.46",
         "illuminate/mail": "^13.46",
         "illuminate/queue": "^13.46"
